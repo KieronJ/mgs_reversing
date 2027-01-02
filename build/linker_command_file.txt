@@ -2259,12 +2259,18 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\jeep\jlamp.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_mrl\jeep_mrl.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_sne\jeep_sne.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_mrl\jeep_mrl.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_mrl\action.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_mrl\jml_act.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_sne\jeep_sne.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_sne\action.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_sne\jsn_act.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jlamp2.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep2.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_liq\jeep_liq.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_liq\jeep_liq2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_liq\jeep_liq.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_liq\action.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_liq\jlq_act.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep_liq\think.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeeputil.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\spark2_m.obj", overlay
     include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay

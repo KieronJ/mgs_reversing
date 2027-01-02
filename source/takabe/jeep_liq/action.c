@@ -13,10 +13,7 @@
 
 extern void *NewJeepBlood( MATRIX *, int, MATRIX * );
 extern void *NewJeepBullet( MATRIX *, int, int, int );
-
-extern void s19b_jblood_800C7FB8( MATRIX * );
-
-extern int s19b_dword_800DE650;
+extern void *s19b_jblood_800C7FB8( MATRIX * );
 
 void s19b_spark2_m_800D8BC8( Work *work, int time );
 void s19b_spark2_m_800D8CEC( Work *work, int time );
@@ -33,36 +30,30 @@ void s19b_spark2_m_800D9390( Work *work, int time );
 void s19b_spark2_m_800D9434( Work *work, int time );
 void s19b_spark2_m_800D94C8( Work *work, int time );
 
-void s19b_spark2_m_800D9C04( Work *work );
+static SVECTOR BloodPos = {0, 0, 100};
+static SVECTOR BloodRot = {-1024, 0, 0};
 
-/*---------------------------------------------------------------------------*/
+static SVECTOR TargetSize = {175, 500, 175};
+static SVECTOR TargetForce = {0, 0, 0};
 
-static SVECTOR s19b_dword_800C3AA0 = {0, 0, 100};
-static SVECTOR s19b_dword_800C3AA8 = {-1024, 0, 0};
-static SVECTOR s19b_dword_800C3AB0 = {175, 500, 175};
-static SVECTOR s19b_dword_800C3AB8 = {0, 0, 0};
-static SVECTOR s19b_dword_800C3AC0 = {5, -500, 80};
-
-static short s19b_dword_800C3AC8[] = {
-    20, 20, 16, 12, 5
-};
+static SVECTOR BulletPos = {5, -500, 80};
 
 /*---------------------------------------------------------------------------*/
 /* action.c */
 
-void s19b_spark2_m_800D8724(Work *work, int arg1, int arg2)
+void PutBlood(Work *work, int arg1, int arg2)
 {
     MATRIX  m;
     DG_OBJ *obj = &work->body.objs->objs[arg1];
 
     DG_SetPos(&obj->world);
-    DG_MovePos(&s19b_dword_800C3AA0);
-    DG_RotatePos(&s19b_dword_800C3AA8);
+    DG_MovePos(&BloodPos);
+    DG_RotatePos(&BloodRot);
     ReadRotMatrix(&m);
     NewJeepBlood(&m, arg2, &obj->world);
 }
 
-int s19b_spark2_m_800D87A4(Work *work)
+int CheckPower(Work *work)
 {
     TARGET *target = work->target;
     int     level;
@@ -118,9 +109,9 @@ int s19b_spark2_m_800D87A4(Work *work)
     return 0;
 }
 
-int s19b_spark2_m_800D88D8(Work *work)
+int CheckDamage(Work *work)
 {
-    if (s19b_spark2_m_800D87A4(work) != 0)
+    if (CheckPower(work) != 0)
     {
         work->target->class = TARGET_AVAIL;
         return 1;
@@ -128,7 +119,7 @@ int s19b_spark2_m_800D88D8(Work *work)
     return 0;
 }
 
-void s19b_spark2_m_800D8918(Work *work)
+void InitTarget(Work *work)
 {
     TARGET *target = work->target;
     int     level  = GM_GameLevel;
@@ -143,12 +134,12 @@ void s19b_spark2_m_800D8918(Work *work)
         vital = 0xBF;
     }
 
-    GM_SetTarget(target, (TARGET_POWER | TARGET_SEEK), ENEMY_SIDE, &s19b_dword_800C3AB0);
-    GM_SetPowerTarget(target, 1, -1, vital, 7, &s19b_dword_800C3AB8);
+    GM_SetTarget(target, (TARGET_POWER | TARGET_SEEK), ENEMY_SIDE, &TargetSize);
+    GM_SetPowerTarget(target, 1, -1, vital, 7, &TargetForce);
 }
 
 
-int s19b_spark2_m_800D899C(Work *work)
+int CheckPad(Work *work)
 {
     int v = work->press;
 
@@ -224,28 +215,28 @@ void s19b_spark2_m_800D8ACC(Work *work)
     work->adjust6_target.vy = v;
 }
 
-void s19b_spark2_m_800D8AEC(Work *work)
+void PutBullet(Work *work)
 {
     MATRIX m;
 
     DG_SetPos(&work->body.objs->objs[4].world);
-    DG_MovePos(&s19b_dword_800C3AC0);
+    DG_MovePos(&BulletPos);
     ReadRotMatrix(&m);
     NewJeepBullet(&m, 2, 1, 0);
     GM_SeSet(&work->control.mov, SE_GUNCAM_SHOT);
     s19b_jblood_800C7FB8(&m);
 }
 
-void s19b_spark2_m_800D8B54(Work *work, int time)
+void ActStandStill(Work *work, int time)
 {
     if (time == 0)
     {
         work->motion = 0;
         GM_ConfigObjectAction(&work->body, 0, 0, 4);
     }
-    if (s19b_spark2_m_800D88D8(work) == 0)
+    if (CheckDamage(work) == 0)
     {
-        if (s19b_spark2_m_800D899C(work) == 0)
+        if (CheckPad(work) == 0)
         {
             work->target->class |= TARGET_POWER | TARGET_SEEK;
         }
@@ -265,7 +256,7 @@ void s19b_spark2_m_800D8BC8(Work *work, int time)
 
     if (!(f900 & 1))
     {
-        work->action = s19b_spark2_m_800D8B54;
+        work->action = ActStandStill;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -283,8 +274,8 @@ void s19b_spark2_m_800D8BC8(Work *work, int time)
         return;
     }
 
-    if (s19b_spark2_m_800D88D8(work) != 0) return;
-    if (s19b_spark2_m_800D899C(work) != 0) return;
+    if (CheckDamage(work) != 0) return;
+    if (CheckPad(work) != 0) return;
     work->target->class |= TARGET_POWER | TARGET_SEEK;
 }
 
@@ -301,7 +292,7 @@ void s19b_spark2_m_800D8CEC(Work *work, int time)
 
     if (!(f900 & 2))
     {
-        work->action = s19b_spark2_m_800D8B54;
+        work->action = ActStandStill;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -319,8 +310,8 @@ void s19b_spark2_m_800D8CEC(Work *work, int time)
         return;
     }
 
-    if (s19b_spark2_m_800D88D8(work) != 0) return;
-    if (s19b_spark2_m_800D899C(work) != 0) return;
+    if (CheckDamage(work) != 0) return;
+    if (CheckPad(work) != 0) return;
     work->target->class |= TARGET_POWER | TARGET_SEEK;
 }
 
@@ -337,7 +328,7 @@ void s19b_spark2_m_800D8E10(Work *work, int time)
 
     if (!(f900 & 4))
     {
-        work->action = s19b_spark2_m_800D8B54;
+        work->action = ActStandStill;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -355,8 +346,8 @@ void s19b_spark2_m_800D8E10(Work *work, int time)
         return;
     }
 
-    if (s19b_spark2_m_800D88D8(work) != 0) return;
-    if (s19b_spark2_m_800D899C(work) != 0) return;
+    if (CheckDamage(work) != 0) return;
+    if (CheckPad(work) != 0) return;
     work->target->class |= TARGET_POWER | TARGET_SEEK;
 }
 
@@ -364,9 +355,9 @@ void s19b_spark2_m_800D8F34(Work *work, int time)
 {
     if (time == 0)
     {
-        s19b_spark2_m_800D8AEC(work);
+        PutBullet(work);
     }
-    if (s19b_spark2_m_800D88D8(work) != 0)
+    if (CheckDamage(work) != 0)
     {
         return;
     }
@@ -384,9 +375,9 @@ void s19b_spark2_m_800D8FB0(Work *work, int time)
 {
     if (time == 0)
     {
-        s19b_spark2_m_800D8AEC(work);
+        PutBullet(work);
     }
-    if (s19b_spark2_m_800D88D8(work) != 0)
+    if (CheckDamage(work) != 0)
     {
         return;
     }
@@ -404,9 +395,9 @@ void s19b_spark2_m_800D902C(Work *work, int time)
 {
     if (time == 0)
     {
-        s19b_spark2_m_800D8AEC(work);
+        PutBullet(work);
     }
-    if (s19b_spark2_m_800D88D8(work) != 0)
+    if (CheckDamage(work) != 0)
     {
         return;
     }
@@ -426,7 +417,7 @@ void s19b_spark2_m_800D90A8(Work *work, int time)
     {
         work->target->class |= TARGET_POWER | TARGET_SEEK;
     }
-    if (s19b_spark2_m_800D88D8(work) != 0)
+    if (CheckDamage(work) != 0)
     {
         return;
     }
@@ -456,7 +447,7 @@ void s19b_spark2_m_800D9148(Work *work, int time)
         work->control.turn.vx = 0;
         return;
     }
-    if (s19b_spark2_m_800D88D8(work) != 0) return;
+    if (CheckDamage(work) != 0) return;
     if (time == 0)
     {
         work->motion = 0x11;
@@ -487,14 +478,14 @@ void s19b_spark2_m_800D91DC(Work *work, int time)
         work->target->class |= TARGET_POWER | TARGET_SEEK;
     }
 
-    if (s19b_spark2_m_800D88D8(work) != 0)
+    if (CheckDamage(work) != 0)
     {
         return;
     }
 
     if (work->field_93C != 0 && time >= 0xB)
     {
-        work->action = s19b_spark2_m_800D8B54;
+        work->action = ActStandStill;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -512,7 +503,7 @@ void s19b_spark2_m_800D91DC(Work *work, int time)
         return;
     }
 
-    work->action = s19b_spark2_m_800D8B54;
+    work->action = ActStandStill;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -557,12 +548,12 @@ void s19b_spark2_m_800D9390(Work *work, int time)
         work->motion = 20;
         GM_ConfigObjectAction(&work->body, 20, 0, 4);
         GM_SeSet(&work->control.mov, 0x81);
-        s19b_spark2_m_800D8724(work, 5, 1);
+        PutBlood(work, 5, 1);
         *work->hit |= 1;
     }
     if (work->body.is_end != 0)
     {
-        work->action = s19b_spark2_m_800D8B54;
+        work->action = ActStandStill;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -573,21 +564,21 @@ void s19b_spark2_m_800D9390(Work *work, int time)
 
 void s19b_spark2_m_800D9434(Work *work, int time)
 {
-    if (s19b_spark2_m_800D899C(work) != 0)
+    if (CheckPad(work) != 0)
     {
         return;
     }
     if (time == 0)
     {
         GM_SeSet(&work->control.mov, 0x81);
-        s19b_spark2_m_800D8724(work, 5, 1);
+        PutBlood(work, 5, 1);
         *work->hit |= 1;
     }
     if (time < 0x11)
     {
         return;
     }
-    work->action = s19b_spark2_m_800D8B54;
+    work->action = ActStandStill;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -596,7 +587,7 @@ void s19b_spark2_m_800D9434(Work *work, int time)
 void s19b_spark2_m_800D94C8(Work *work, int time)
 {
     work->target->class |= TARGET_POWER | TARGET_SEEK;
-    if (s19b_spark2_m_800D88D8(work) != 0)
+    if (CheckDamage(work) != 0)
     {
         return;
     }
@@ -607,337 +598,39 @@ void s19b_spark2_m_800D94C8(Work *work, int time)
     }
     if (work->body.is_end != 0)
     {
-        work->action = s19b_spark2_m_800D8B54;
+        work->action = ActStandStill;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
     }
 }
 
-void s19b_spark2_m_800D9558(Work *work)
+/*---------------------------------------------------------------------------*/
+
+void JLQ_Action( Work *work )
 {
-    int          old;
-    ACTION handler;
+    ACTION action;
+    int time;
 
     work->target->class = TARGET_AVAIL;
-    old     = work->time;
-    handler = work->action;
-    work->time = old + 1;
 
-    if (handler == NULL)
+    action = work->action;
+    time = work->time++;
+
+    if ( action == NULL )
     {
-        s19b_spark2_m_800D8918(work);
-        handler     = s19b_spark2_m_800D8B54;
-        work->action = handler;
+        InitTarget( work );
+        action = ActStandStill;
+        work->action = action;
     }
-    handler(work, old);
 
-    s19b_spark2_m_800D8A48(work);
+    action( work, time );
 
-    if (work->field_940 != 0)
+    s19b_spark2_m_800D8A48( work );
+
+    if ( work->field_940 != 0 )
     {
         work->target->class = TARGET_AVAIL;
         work->field_940 -= 1;
     }
-}
-
-/*---------------------------------------------------------------------------*/
-/* jlq_act.c */
-
-void s19b_spark2_m_800D95FC(Work *work)
-{
-    SVECTOR diff;
-
-    GV_SubVec3(&GM_PlayerPosition, &work->control.mov, &diff);
-    diff.vy = 0;
-    work->sn_dir = GV_VecDir2(&diff);
-    work->sn_dis = GV_VecLen3(&diff);
-}
-
-void s19b_spark2_m_800D964C(Work *work)
-{
-    s19b_spark2_m_800D95FC(work);
-    s19b_spark2_m_800D9C04(work);
-    s19b_spark2_m_800D9558(work);
-}
-
-/*---------------------------------------------------------------------------*/
-/* think.c */
-
-int s19b_spark2_m_800D9680(Work *work)
-{
-    int js = Takabe_JeepSystem.liq_flags;
-
-    if (js & 0x1000)
-    {
-        work->think3 = 4;
-        work->count3 = 0;
-        work->press |= 0x10;
-        return 1;
-    }
-    if (js & 0x2)
-    {
-        work->press |= 0x02000000;
-    }
-    else if (js & 0x8000)
-    {
-        work->press = 0x04000000;
-        return 1;
-    }
-    else if (work->motion == 0x14)
-    {
-        work->think3 = 4;
-        work->count3 = 0;
-        work->press |= 0x10;
-        return 1;
-    }
-    return 0;
-}
-
-void s19b_spark2_m_800D9704(Work *work)
-{
-    if (s19b_spark2_m_800D9680(work) != 0)
-    {
-        return;
-    }
-
-    if (work->sn_dis < 0xFA0 || work->field_93C != 0)
-    {
-        int f930 = work->sn_dir;
-        int new_f914;
-
-        if ((unsigned)(f930 - 0x601) < 0x3FF)
-        {
-            new_f914 = 1;
-        }
-        else if ((unsigned)(f930 - 0x201) < 0x3FF)
-        {
-            new_f914 = 3;
-        }
-        else if ((unsigned)(f930 - 0xA01) < 0x3FF)
-        {
-            new_f914 = 2;
-        }
-        else
-        {
-            work->count3 += 1;
-            return;
-        }
-
-        work->think3 = new_f914;
-        work->count3 = 0;
-        return;
-    }
-
-    work->count3 += 1;
-}
-
-void s19b_spark2_m_800D97A8(Work *work)
-{
-    int v;
-
-    if (s19b_spark2_m_800D9680(work) != 0)
-    {
-        return;
-    }
-
-    if (work->motion != 1)
-    {
-        work->count3 = 0;
-    }
-
-    if (work->count3 >= 0x4C)
-    {
-        work->think3 = 0;
-        work->count3 = 0;
-        return;
-    }
-
-    v = s19b_dword_800DE650;
-    if (work->count3 == v + 6 || work->count3 == v + 9 || work->count3 == v + 0xC)
-    {
-        work->press |= 8;
-    }
-    work->press |= 1;
-    work->dir = work->sn_dir;
-    work->count3 += 1;
-}
-
-void s19b_spark2_m_800D985C(Work *work)
-{
-    int v;
-
-    if (s19b_spark2_m_800D9680(work) != 0)
-    {
-        return;
-    }
-
-    if (work->motion != 3)
-    {
-        work->count3 = 0;
-    }
-
-    if (work->count3 >= 0x4C)
-    {
-        work->think3 = 0;
-        work->count3 = 0;
-        return;
-    }
-
-    v = s19b_dword_800DE650;
-    if (work->count3 == v + 6 || work->count3 == v + 9 || work->count3 == v + 0xC)
-    {
-        work->press |= 8;
-    }
-    work->press |= 2;
-    work->dir = work->sn_dir;
-    work->count3 += 1;
-}
-
-void s19b_spark2_m_800D9910(Work *work)
-{
-    int v;
-
-    if (s19b_spark2_m_800D9680(work) != 0)
-    {
-        return;
-    }
-
-    if (work->motion != 2)
-    {
-        work->count3 = 0;
-    }
-
-    if (work->count3 >= 0x4C)
-    {
-        work->think3 = 0;
-        work->count3 = 0;
-        return;
-    }
-
-    v = s19b_dword_800DE650;
-    if (work->count3 == v + 6 || work->count3 == v + 9 || work->count3 == v + 0xC)
-    {
-        work->press |= 8;
-    }
-    work->press |= 4;
-    work->dir = work->sn_dir;
-    work->count3 += 1;
-}
-
-void s19b_spark2_m_800D99C4(Work *work)
-{
-    int js = Takabe_JeepSystem.liq_flags;
-    work->press |= 0x10;
-    if (work->count3 >= 61 || (js & 0x2000))
-    {
-        work->field_93C = 1;
-        work->think3 = 0;
-    }
-    if (js & 0x2)
-    {
-        work->think3 = 1;
-        work->press |= 0x02000000;
-    }
-    work->count3 += 1;
-}
-
-void s19b_spark2_m_800D9A30(Work *work)
-{
-    if (Takabe_JeepSystem.liq_flags & 0x1000)
-    {
-        work->think3 = 4;
-        work->count3 = 0;
-        work->press |= 0x10;
-    }
-    else
-    {
-        work->count3 += 1;
-    }
-}
-
-void s19b_spark2_m_800D9A74(Work *work)
-{
-    int new_f900 = work->press | 0x10;
-    int js = Takabe_JeepSystem.liq_flags;
-    work->press = new_f900;
-    if (js & 0x2000)
-    {
-        work->think3 = 0;
-    }
-    work->count3 += 1;
-}
-
-void s19b_spark2_m_800D9AA8(Work *work)
-{
-    switch (work->think3)
-    {
-    case 0:
-        s19b_spark2_m_800D9704(work);
-        break;
-    case 1:
-        s19b_spark2_m_800D97A8(work);
-        break;
-    case 2:
-        s19b_spark2_m_800D985C(work);
-        break;
-    case 3:
-        s19b_spark2_m_800D9910(work);
-        break;
-    case 4:
-        s19b_spark2_m_800D99C4(work);
-        break;
-    }
-}
-
-void s19b_spark2_m_800D9B38(Work *work)
-{
-    switch (work->think3)
-    {
-    case 0:
-        s19b_spark2_m_800D9A30(work);
-        break;
-    case 4:
-        s19b_spark2_m_800D9A74(work);
-        break;
-    }
-}
-
-void s19b_spark2_m_800D9B88(Work *work)
-{
-    switch (work->think2)
-    {
-    case 0: s19b_spark2_m_800D9AA8(work); break;
-    case 1: s19b_spark2_m_800D9B38(work); break;
-    }
-
-    if (Takabe_JeepSystem.liq_flags & 0x10000000)
-    {
-        work->think2 = 1;
-    }
-    else
-    {
-        work->think2 = 0;
-    }
-}
-
-/*---------------------------------------------------------------------------*/
-
-void s19b_spark2_m_800D9C04(Work *work)
-{
-    short *table = s19b_dword_800C3AC8;
-    int    idx;
-
-    work->dir = -1;
-    work->press = 0;
-    idx = GM_GameLevel + 1;
-    s19b_dword_800DE650 = table[idx];
-
-    if (work->think1 == 0)
-    {
-        s19b_spark2_m_800D9B88(work);
-    }
-
-    Takabe_JeepSystem.liq_flags &= 0xFFFF0000;
-    work->field_920 += 1;
 }

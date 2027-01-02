@@ -389,6 +389,7 @@ void s19b_jeep_liq_800D6FB8(Work *work)
     work->time++;
     work->old_velocity = work->velocity;
 }
+
 void s19b_jeep_liq_800D7114(Work *work)
 {
     int state;
@@ -423,6 +424,7 @@ void s19b_jeep_liq_800D7114(Work *work)
         work->step = 0;
     }
 }
+
 void s19b_jeep_liq_800D7200(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
@@ -460,6 +462,7 @@ void s19b_jeep_liq_800D7200(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7330(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
@@ -497,6 +500,7 @@ void s19b_jeep_liq_800D7330(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7468(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
@@ -555,6 +559,7 @@ void s19b_jeep_liq_800D7468(Work *work)
     }
     work->time++;
 }
+
 void s19b_jeep_liq_800D76B0(Work *work)
 {
     work->speed_func(work);
@@ -610,6 +615,7 @@ int s19b_jeep_liq_800D771C(int center, int from, int to)
     }
     return center;
 }
+
 void s19b_jeep_liq_800D77F0(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
@@ -617,6 +623,7 @@ void s19b_jeep_liq_800D77F0(Work *work)
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, 0x753, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
+
 void s19b_jeep_liq_800D7860(Work *work)
 {
     int s1 = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
@@ -648,6 +655,7 @@ void s19b_jeep_liq_800D7860(Work *work)
     }
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
+
 void s19b_jeep_liq_800D797C(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
@@ -655,6 +663,7 @@ void s19b_jeep_liq_800D797C(Work *work)
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, 0, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
+
 void s19b_jeep_liq_800D79EC(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
@@ -662,6 +671,7 @@ void s19b_jeep_liq_800D79EC(Work *work)
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, -0x177, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
+
 void s19b_jeep_liq_800D7A5C(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
@@ -669,6 +679,7 @@ void s19b_jeep_liq_800D7A5C(Work *work)
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, 0xbb8, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
+
 void s19b_jeep_liq_800D7ACC(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
@@ -691,6 +702,7 @@ int s19b_jeep_liq_800D7B60(int center, int range)
 {
     return (rand() * range >> 15) - range / 2 + center;
 }
+
 void s19b_jeep_liq_800D7BB0(Work *work)
 {
     if (++work->sub_time == 0x1e)
@@ -700,6 +712,7 @@ void s19b_jeep_liq_800D7BB0(Work *work)
     }
     work->lateral = GV_NearSpeed(work->lateral, work->lateral_target, 0x1e);
 }
+
 void s19b_jeep_liq_800D7C0C(Work *work)
 {
     int n = work->sub_time + 1;
@@ -726,6 +739,7 @@ void s19b_jeep_liq_800D7C0C(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7CBC(Work *work)
 {
     int n = work->sub_time + 1;
@@ -752,6 +766,7 @@ void s19b_jeep_liq_800D7CBC(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7D68(Work *work)
 {
     int n = work->sub_time + 1;
@@ -785,6 +800,7 @@ void s19b_jeep_liq_800D7D68(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7E2C(Work *work)
 {
     int n = work->sub_time + 1;
@@ -825,6 +841,7 @@ void s19b_jeep_liq_800D7E2C(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7F20(Work *work)
 {
     int n = work->sub_time + 1;
@@ -866,6 +883,7 @@ void s19b_jeep_liq_800D7F20(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D8014(Work *work, Jeep2Func func)
 {
     if (work->mode_func != func)
@@ -876,6 +894,7 @@ void s19b_jeep_liq_800D8014(Work *work, Jeep2Func func)
         work->flags &= ~2;
     }
 }
+
 void s19b_jeep_liq_800D8044(Work *work)
 {
     SVECTOR sp10;
@@ -900,6 +919,7 @@ void s19b_jeep_liq_800D8044(Work *work)
         work->field_3F0++;
     }
 }
+
 void s19b_jeep_liq_800D8118(Work *work)
 {
     SVECTOR dst;
@@ -920,6 +940,7 @@ void s19b_jeep_liq_800D8118(Work *work)
         s19b_jeep_liq_800D7B3C(work, s19b_jeep_liq_800D7F20);
     }
 }
+
 void s19b_jeep_liq_800D81A8(Work *work)
 {
     int n = work->field_3F0;

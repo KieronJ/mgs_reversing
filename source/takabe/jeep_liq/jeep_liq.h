@@ -51,7 +51,13 @@ typedef struct _Work {
 
 /*---------------------------------------------------------------------------*/
 
+/* action.c */
+void JLQ_Action( Work *work );
+
 /* jlq_act.c */
-void s19b_spark2_m_800D964C( Work *work );
+void JeepLiquidActionMain( Work *work );
+
+/* think.c */
+void JeepLiquidThink( Work *work );
 
 #endif // __MGS_TAKABE_JEEP_LIQ_H__
